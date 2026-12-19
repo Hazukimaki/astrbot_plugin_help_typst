@@ -21,6 +21,7 @@
 
 ## 模板契约（templates/base.typ）
 
+- `branding` 包含 `title`、`subtitle`、`intro`、`footer` 四个字符串，缺字段按空串处理。标题留空时回退到模板原有标题或 Hero 徽标。静态缓存快照包含文案设置及指令说明。详细菜单的 `capabilities.notes` 只列自定义说明，插件详情页使用同一份覆盖。
 - `templates/base.typ` 只消费 `payload` 与 `sys_inputs`；新增字段在 `utils/view.py` 注入，模板侧对缺失字段提供默认值（旧缓存 JSON 不应导致编译崩溃）。
 - 修改 payload 键名时，同步 `view.py`、`worker.py`、`base.typ` 三处。
 - **协议解析集中在模板顶部**：`sys_inputs` 的字符串布尔（`hero_header`）与数组（`prefixes`）在文件头部解析成 `hero_header_enabled` / `primary_prefix` 等变量，后续只用变量；不要在渲染路径里散做 `== "false"` 比较。

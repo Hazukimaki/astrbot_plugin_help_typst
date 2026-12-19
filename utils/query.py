@@ -8,8 +8,33 @@
 import re
 from dataclasses import dataclass
 from enum import Enum
+from urllib.parse import urlencode
 
 from ..domain import InternalCFG
+
+
+def guide_reply(query: str) -> str:
+    """生成观测站链接，未匹配的关键词交给指南页搜索。"""
+    topic = query.strip().lstrip("/").strip()[: InternalCFG.GUIDE_QUERY_LIMIT]
+    base = InternalCFG.STATION_URL
+    guide = f"{base}/guide/"
+    if not topic:
+        return (
+            f"遥色观测站 · Haruka Bot 使用指南\n{guide}\n"
+            "发送「/指南 点歌」查看示例，或用「/指南 日志」看看最近的更新。"
+        )
+    key = topic.casefold()
+    if key in {"日志", "更新", "log"}:
+        return f"观测站日志\n{base}/log/"
+    if key in {"源码", "source"}:
+        return f"帮助插件源码\n{InternalCFG.SOURCE_URL}"
+    for anchor, aliases in InternalCFG.GUIDE_TOPICS.items():
+        if key == anchor or key in aliases:
+            return f"遥色观测站 · {aliases[0]}\n{guide}#{anchor}"
+    # 网页搜索框的 maxlength 按 UTF-16 计数，避开末尾被切断的代理对。
+    limit = 2 * InternalCFG.GUIDE_QUERY_LIMIT
+    term = topic.encode("utf-16-le")[:limit].decode("utf-16-le", errors="ignore")
+    return f"在使用指南里搜索\n{guide}?{urlencode({'q': term})}"
 
 
 class QueryIntent(Enum):

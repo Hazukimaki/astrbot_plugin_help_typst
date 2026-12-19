@@ -7,7 +7,7 @@ import time
 import uuid
 from collections.abc import Callable
 from concurrent.futures import Future, ProcessPoolExecutor
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -109,6 +109,8 @@ class TypstRenderer:
                 if isinstance(val, set):
                     snapshot[key] = sorted(str(v) for v in val)
                 # 分类规则 (dataclass 不可直接 JSON 序列化, 转为纯结构)
+                elif key == "branding":
+                    snapshot[key] = asdict(val)
                 elif key == "category":
                     snapshot[key] = val.to_plain()
                 else:

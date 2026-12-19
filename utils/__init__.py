@@ -13,6 +13,7 @@ from .query import (
     Query,
     QueryIntent,
     find_quoted_order,
+    guide_reply,
     join_plain_parts,
     parse_order_token,
     parse_query,
@@ -36,4 +37,5 @@ __all__ = [
     "join_plain_parts",
     "parse_order_token",
     "find_quoted_order",
+    "guide_reply",
 ]

@@ -294,6 +294,35 @@
 // ============================================================
 // 指令菜单 (command) · 顶部 Header
 // ============================================================
+#let branding = data.at("branding", default: (:))
+#let brand_title = branding.at("title", default: "")
+#let brand_line(value, size, color, weight: "regular") = {
+  if value != "" {
+    layout(bounds => {
+      let natural = measure(text(size: size, weight: weight, value)).width
+      let fit = if natural > bounds.width { size * (bounds.width / natural) } else { size }
+      text(size: fit, fill: color, weight: weight, value)
+    })
+  }
+}
+#let brand_heading(hero: false) = {
+  let primary = if hero { banner_text_color(c_navy) } else { c_navy }
+  let muted = if hero { banner_text_color(c_gray) } else { c_gray }
+  stack(
+    spacing: 5pt,
+    brand_line(branding.at("subtitle", default: ""), 8pt, muted, weight: "bold"),
+    if hero and brand_title == "" and logo_path != "" {
+      image(logo_path, height: 38pt)
+    } else {
+      brand_line(if brand_title == "" { "Astrbot 插件面板" } else { brand_title }, 22pt, primary, weight: "bold")
+    },
+    brand_line(branding.at("intro", default: ""), 10pt, primary),
+    if query_regex_str != none and query_regex_str != "" {
+      brand_line(panel_title, 9pt, muted)
+    },
+  )
+}
+
 #let render_header() = {
   let total = data.at("plugin_count", default: 0)
   let enabled = data.at("enabled_count", default: total)
@@ -383,17 +412,9 @@
     block(width: 100%, breakable: false, radius: card_radius, clip: true)[
       #image(bg_image_path, width: 100%)
 
-      // 品牌徽标: 官方 AstrBot 文字徽标; 路径为空 (Python 侧判定缺图) 时留白
-      #place(left + top, dx: 26pt, dy: 24pt)[
-        #stack(spacing: 4pt, align(left)[
-          #if logo_path != "" {
-            image(logo_path, height: 60pt)
-          }
-          #if (query_regex_str != none and query_regex_str != "") [
-            #v(6pt)
-            #text(size: 8.5pt, fill: banner_text_color(c_gray))[#panel_title]
-          ]
-        ])
+      // 文案作为纯文本传入，给横幅右侧的角色留出空间。
+      #place(left + top, dx: 26pt, dy: 18pt)[
+        #block(width: 54%)[#brand_heading(hero: true)]
       ]
       // 左下统计卡片: 半透明白 + 圆角 + 等宽列 (bottom 对齐, 微抬进横幅内)
       #place(left + bottom, dx: 26pt, dy: -10pt)[
@@ -426,15 +447,10 @@
         inset: (x: 22pt, y: 16pt),
       )[
         #grid(
-          columns: (1fr, auto), gutter: 16pt,
+          columns: if page_width_pt < 550pt { (1fr,) } else { (1fr, 232pt) },
+          gutter: 16pt,
           align(left + horizon)[
-            #stack(
-              spacing: 4pt,
-              text(size: 22pt, weight: "bold", fill: c_navy)[Astrbot 插件面板],
-              if (query_regex_str != none and query_regex_str != "") [
-                #text(size: 9pt, fill: c_gray)[#panel_title]
-              ],
-            )
+            #brand_heading()
           ],
           align(right + horizon)[
             #grid(
@@ -497,6 +513,8 @@
   let detail_hint = "看详情: 回复本图 + 编号，或 " + primary_prefix + "helps @插件名"
   v(2pt)
   align(center, text(size: 8pt, fill: c_gray, detail_hint))
+  v(3pt)
+  align(center, text(size: 9pt, fill: c_navy, weight: "bold", "网页教程  " + primary_prefix + "指南  ·  例如 " + primary_prefix + "指南 点歌"))
 }
 
 // ============================================================
@@ -817,6 +835,14 @@
       commands_section(cmds, theme_color, disabled: pdisabled)
       for g in groups {
         group_section(g, theme_color, disabled: pdisabled)
+      }
+      for cmd in capabilities.at("notes", default: ()) {
+        v(3pt)
+        block(width: 100%)[
+          #text(size: 9pt, fill: if pdisabled { c_dis_cmd } else { c_desc_text })[
+            #text(weight: "bold")[#hl(cmd.name)]  ·  #hl(cmd.desc)
+          ]
+        ]
       }
       listeners_section(listeners, disabled: pdisabled)
     }
@@ -1513,6 +1539,8 @@
 #let render_page_footer() = {
   align(center)[
     #text(size: 7.5pt, fill: c_gray)[
+      #let footer = branding.at("footer", default: "")
+      #if footer != "" [#footer  ·  ]
       Powered by #text(fill: c_sky)[AstrBot] & Typst Engine  ·  #generated_time
     ]
   ]

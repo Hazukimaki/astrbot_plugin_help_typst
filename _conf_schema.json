@@ -74,11 +74,47 @@
     "default": true,
     "hint": "默认开启。每次渲染从背景目录中随机选一张；关闭时取文件名排序第一张"
   },
+  "branding": {
+    "description": "帮助面板文案",
+    "type": "object",
+    "items": {
+      "title": {
+        "description": "标题",
+        "type": "string",
+        "default": "Haruka Bot · 功能手册",
+        "hint": "最多 24 个字符。留空时恢复原来的标题或徽标。"
+      },
+      "subtitle": {
+        "description": "副标题",
+        "type": "string",
+        "default": "HARUMAKI / COMMAND INDEX",
+        "hint": "最多 40 个字符，留空隐藏。"
+      },
+      "intro": {
+        "description": "引导语",
+        "type": "string",
+        "default": "遥小姐的功能都整理在这里了。",
+        "hint": "最多 48 个字符，留空隐藏。"
+      },
+      "footer": {
+        "description": "页脚",
+        "type": "string",
+        "default": "遥色观测站 · harukabot.top",
+        "hint": "最多 60 个字符，留空隐藏。"
+      },
+      "command_descriptions": {
+        "description": "指令说明",
+        "type": "list",
+        "default": [],
+        "hint": "每项填写 主指令=说明，例如 点歌=搜索歌名，再发送「听2」选第二首。子指令写完整路径，例如 typst warm=预热菜单。仅影响帮助面板。"
+      }
+    }
+  },
   "hero_header": {
     "description": "Hero 品牌模式 (顶部大标题)",
     "type": "bool",
     "default": true,
-    "hint": "默认开启。开启且存在背景图时，顶部变为 Hero 品牌横幅：左侧大号两行 Astrbot/Bot 标题 + 左下统计卡片，右侧预留给背景图角色；关闭后恢复经典白色卡片布局"
+    "hint": "默认开启。开启且存在背景图时，顶部变为 Hero 品牌横幅：左侧自定义标题或 AstrBot 徽标 + 左下统计卡片，右侧预留给背景图角色；关闭后恢复经典白色卡片布局"
   },
   "category": {
     "description": "插件分类规则",

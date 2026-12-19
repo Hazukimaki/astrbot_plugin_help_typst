@@ -1,6 +1,6 @@
 <div align="center">
-<img src="logo.png" alt="Astrbot 插件帮助面板" width="160" />
-<h1>Astrbot 插件帮助面板</h1>
+<img src="logo.png" alt="遥色观测站 · 帮助面板" width="160" />
+<h1>遥色观测站 · 帮助面板</h1>
 <p><strong>新时代的 AstrBot 插件帮助面板：将插件、指令、事件与过滤器渲染成精美长图，支持搜索与插件详情，样式可在网页实时调整查看</strong></p>
 <p><sub>插件帮助面板 &nbsp;&nbsp; 指令搜索 &nbsp;&nbsp; 事件监听 &nbsp;&nbsp; 主题配色</sub></p>
 </div>
@@ -39,7 +39,8 @@
 - **三种视角**：指令菜单（`/helps`）、详细面板（`/helpss`，展开指令与参数）、插件详情（`/helps <编号>`）。
 - **搜索高亮**：`s <关键词>` 按插件名、指令、别名、描述搜索，命中处高亮。
 - **事件与过滤器**：`/events`、`/filters` 各成一张图，同样支持搜索。
-- **Hero 横幅**：有背景图时顶部显示徽标与统计（总插件 / 已开启 / 当前人格名）。
+- **面板文案**：可自定义标题、副标题、引导语、页脚和指令说明。有背景图时可用 Hero 横幅显示标题和插件统计。
+- **使用指南**：用 `/指南` 打开观测站的网页指南，附功能名可直达对应条目。
 - **4 套主题**：真寻、墨竹、落日、夜鸢，也能自建配色模板。
 - **版式可调**：页宽、单列阈值、插件双行、清晰度、图片格式均可调；超出高度自动分页。
 - **自动预热**：启动完成、插件有变动时自动在后台把四种面板渲染好，打开面板直接出图，不用等编译。
@@ -59,6 +60,7 @@
 | `/helpss` | 所有人 | 详细面板，插件下展开指令与参数（同样支持 `<编号>`、`@插件名` 与 `s <关键词>`） |
 | `/events` | 所有人 | 事件监听与函数工具列表（可 `s <关键词>`） |
 | `/filters` | 所有人 | 过滤器列表（可 `s <关键词>`） |
+| `/指南 [功能名或关键词]` | 所有人 | 返回使用指南链接，支持查功能条目、搜索、观测站日志和插件源码（别名 `/guide`） |
 | `/typst font` | 管理员 | 扫描字体并重载插件 |
 | `/typst warm` | 管理员 | 立即预热四个面板的缓存图 |
 
@@ -69,6 +71,8 @@
 /helps 12             # 编号 12 的插件详情
 /helps weather        # 按插件名看详情（@ 可省略；写全名 astrbot_plugin_weather 也行）
 /helps s 天气          # 搜索「天气」相关插件与指令
+/指南 点歌             # 打开指南中的点歌条目
+/指南 日志             # 打开观测站更新日志
 /typst font           # 管理员：重新扫描字体
 ```
 
@@ -98,7 +102,7 @@
 
 ## 配置
 
-配置项在 AstrBot WebUI 的插件设置里，下表的默认值与面板一致。表格按插件设置页的真实结构分组：通用项直接列在设置页顶层，另外三组是设置页里的分组卡片。
+配置项在 AstrBot WebUI 的插件设置里。通用项以外的设置按分组列出。
 
 <details>
 <summary>通用（11 项）</summary>
@@ -116,6 +120,21 @@
 | 顶部 Header 背景图（`header_background`） | 字符串 | 空 | 指定单张图片的绝对路径，优先级最高 |
 | 背景图目录（`background_dir`） | 字符串 | 空 | 自定义背景目录；留空用数据目录下的 `backgrounds` |
 | 背景图随机选择（`background_random`） | 布尔 | 开启 | 重新出图时随机换一张，缓存期间保持同一张；关闭取排序第一张，指定单张可秒开 |
+
+</details>
+
+<details>
+<summary>帮助面板文案（5 项）</summary>
+
+| 配置项 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| 标题（`branding.title`） | 字符串 | Haruka Bot · 功能手册 | 最多 24 字符，留空用默认面板标题或 Hero 徽标 |
+| 副标题（`branding.subtitle`） | 字符串 | HARUMAKI / COMMAND INDEX | 最多 40 字符，留空隐藏 |
+| 引导语（`branding.intro`） | 字符串 | 遥小姐的功能都整理在这里了。 | 最多 48 字符，留空隐藏 |
+| 页脚（`branding.footer`） | 字符串 | 遥色观测站 · harukabot.top | 最多 60 字符，留空隐藏自定义文案 |
+| 指令说明（`branding.command_descriptions`） | 列表 | 空 | 每项填写 `主指令=说明`，子指令写完整路径。显示在 `/helpss` 和插件详情页，关键词搜索仍匹配原说明 |
+
+例如在「指令说明」里分别添加 `点歌=搜索歌名，再发送「听2」选第二首` 和 `typst warm=立即预热帮助面板`。
 
 </details>
 
@@ -194,7 +213,9 @@
 
 ### 安装与前提
 
-在 AstrBot 插件市场搜索「插件帮助面板」安装，或在 WebUI 的插件安装页安装；依赖由 AstrBot 自动安装。本插件需要 AstrBot 4.29.2+（网页样式预览页使用新版页面目录，更早的核心不支持）。
+在 AstrBot WebUI 的插件安装页使用 [本仓库地址](https://github.com/Hazukimaki/astrbot_plugin_help_typst) 安装。依赖由 AstrBot 自动安装，要求 AstrBot 4.29.2 或更新版本。
+
+本仓库沿用线上插件 ID `astrbot_plugin_help_panel_typst`。已有上游版或线上版时，请在备份配置后用本仓库更新已有安装。同一实例只保留一份帮助面板插件，以免 ID 或指令冲突。
 
 ### 字体
 
@@ -202,4 +223,4 @@
 
 ### 鸣谢
 
-感谢 [bylkuse/astrbot_plugin_help_typst](https://github.com/bylkuse/astrbot_plugin_help_typst)，以及所有依赖项目的作者。
+本仓库以 [XTsat/astrbot_plugin_help_panel_typst v0.10.0](https://github.com/XTsat/astrbot_plugin_help_panel_typst/tree/f8a9ad741b9a323f5040d803ac3870f6f98287b0) 为基础，保留上游作者署名和 [原许可证](LICENSE)。感谢 [bylkuse/astrbot_plugin_help_typst](https://github.com/bylkuse/astrbot_plugin_help_typst) 和所有依赖项目的作者。

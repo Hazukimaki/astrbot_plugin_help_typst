@@ -701,6 +701,47 @@ def _load_llm(raw_config: AstrBotConfig) -> LLMConfig:
 
 
 @dataclass
+class BrandingConfig:
+    """帮助面板文案，独立于可导入、导出的配色方案。"""
+
+    title: str = DefaultCFG.PANEL_TITLE
+    subtitle: str = DefaultCFG.PANEL_SUBTITLE
+    intro: str = DefaultCFG.PANEL_INTRO
+    footer: str = DefaultCFG.PANEL_FOOTER
+    command_descriptions: dict[str, str] = field(default_factory=dict)
+
+
+def _load_branding(raw_config: AstrBotConfig) -> BrandingConfig:
+    raw = raw_config.get("branding")
+    if not isinstance(raw, dict):
+        return BrandingConfig()
+
+    def line(key: str, fallback: str, limit: int) -> str:
+        value = raw.get(key)
+        return " ".join(value.split())[:limit] if isinstance(value, str) else fallback
+
+    descriptions: dict[str, str] = {}
+    entries = raw.get("command_descriptions")
+    if isinstance(entries, list):
+        for entry in entries:
+            if not isinstance(entry, str):
+                continue
+            name, _, desc = entry.partition("=")
+            name = " ".join(name.strip().lstrip("/").split()).casefold()
+            desc = " ".join(desc.split())
+            if name and desc:
+                descriptions[name] = desc
+
+    return BrandingConfig(
+        title=line("title", DefaultCFG.PANEL_TITLE, 24),
+        subtitle=line("subtitle", DefaultCFG.PANEL_SUBTITLE, 40),
+        intro=line("intro", DefaultCFG.PANEL_INTRO, 48),
+        footer=line("footer", DefaultCFG.PANEL_FOOTER, 60),
+        command_descriptions=descriptions,
+    )
+
+
+@dataclass
 class TypstPluginConfig:
     """插件全局配置聚合根"""
 
@@ -725,6 +766,7 @@ class TypstPluginConfig:
     appearance: AppearanceConfig
     category: CategoryConfig
     llm: LLMConfig
+    branding: BrandingConfig = field(default_factory=BrandingConfig)
 
     @property
     def effective_ignored_plugins(self) -> set[str]:
@@ -801,4 +843,5 @@ class TypstPluginConfig:
             appearance=appearance_cfg,
             category=category_cfg,
             llm=llm_cfg,
+            branding=_load_branding(raw_config),
         )

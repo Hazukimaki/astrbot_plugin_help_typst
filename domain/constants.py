@@ -51,6 +51,29 @@ def _build_event_type_map() -> _EventTypeLabelMap:
 class InternalCFG:
     """内部常量"""
 
+    STATION_URL: str = "https://harukabot.top"
+    SOURCE_URL: str = "https://github.com/Hazukimaki/astrbot_plugin_help_typst"
+    GUIDE_QUERY_LIMIT: int = 90
+    # 与观测站 guide/catalog.js 的条目 ID 对应，英文 ID 自身也可作查询词。
+    GUIDE_TOPICS: dict[str, tuple[str, ...]] = {
+        "music": ("点歌", "听歌", "音乐"),
+        "arcaea": ("arc", "arcaea 表情包"),
+        "weather": ("天气", "查询天气"),
+        "dice": ("投骰", "掷骰", "骰子", "掷骰子", "roll", "r"),
+        "hello": ("聊天", "打招呼"),
+        "help": ("帮助", "菜单", "helps", "功能"),
+        "links": ("视频", "b站", "链接解析"),
+        "memes": ("表情包", "表情模板"),
+        "soup": ("海龟汤",),
+        "pigs": ("小猪排行", "小猪"),
+        "news": ("新闻", "每日资讯"),
+        "anime": ("新番", "今日新番"),
+        "epic": ("免费游戏", "epic 免费游戏"),
+        "reply": ("没有回复", "没回复"),
+        "params": ("参数", "尖括号"),
+        "tsuyu": ("梅雨",),
+    }
+
     # 映射
     CACHE_FILES: dict[str, str] = {
         "command": "cache_menu_command",
@@ -90,6 +113,7 @@ class InternalCFG:
         "background_dir",
         "background_random",
         "hero_header",
+        "branding",
         "category",
     ]
 
@@ -572,6 +596,10 @@ class DefaultCFG:
     BACKGROUND_DIR: str = ""
     BACKGROUND_RANDOM: bool = True
     HERO_HEADER: bool = True
+    PANEL_TITLE: str = "Haruka Bot · 功能手册"
+    PANEL_SUBTITLE: str = "HARUMAKI / COMMAND INDEX"
+    PANEL_INTRO: str = "遥小姐的功能都整理在这里了。"
+    PANEL_FOOTER: str = "遥色观测站 · harukabot.top"
     # 帮助面板 (/helps /helpss) 是否隐藏已关闭插件: 关闭时灰化列出, 开启后直接不出现
     HIDE_DISABLED_IN_HELP: bool = False
     # 事件/过滤器面板 (/events /filters) 是否隐藏已关闭插件: 默认灰化列出, 与帮助面板同一口径

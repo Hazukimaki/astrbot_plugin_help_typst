@@ -116,6 +116,7 @@ llm_summary.json                                                           # 插
 
 ## 配置、配色与分类规则
 
+- `branding` 存放面板文案和指令说明，独立于网页预览的样式导入导出。指令说明按主指令或完整子指令路径匹配，只在详细菜单和插件详情页渲染，保留原说明供搜索和模型使用。
 - 读取配置一律经 `TypstPluginConfig.load()`，缺项回退 `DefaultCFG`；不直接散读 `self.config[...]`。`rendering` / `appearance` 等子配置先 `isinstance(v, dict)` 收窄再取键。
 - 防御式校验统一走 `_as_int` / `_as_float` / `_as_bool`（类型异常→默认值、越界截断、布尔只认 `true/false/1/0` 字符串）。
 - `ignored_plugins` 统一转为 `set`，缓存快照中排序后再比较。

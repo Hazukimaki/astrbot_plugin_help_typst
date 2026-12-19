@@ -29,6 +29,7 @@ from .utils import (
     QueryIntent,
     TypstLayout,
     find_quoted_order,
+    guide_reply,
     join_plain_parts,
     parse_order_token,
     parse_query,
@@ -1469,6 +1470,13 @@ class HelpTypst(Star):
             query = Query(QueryIntent.SEARCH, query.value)
         async for r in self._handle_request(event, mode, query):
             yield r
+
+    @filter.command("指南", alias={"guide"})
+    async def cmd_guide(
+        self, event: AstrMessageEvent, query: GreedyStr
+    ) -> AsyncGenerator[MessageEventResult, None]:
+        """打开遥色观测站使用指南，可附加功能名或搜索词。"""
+        yield event.plain_result(guide_reply(query))
 
     @filter.command("helps", alias={"功能", "菜单", "帮助"})
     async def show_menu(self, event: AstrMessageEvent, query: GreedyStr):

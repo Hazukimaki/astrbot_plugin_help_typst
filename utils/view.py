@@ -184,6 +184,7 @@ class _CapabilitiesPayload(TypedDict, total=False):
     commands: list[_CommandPayload]
     groups: list[_GroupPayload]
     listeners: list[str]
+    notes: list[dict[str, str]]
 
 
 class _EstimateGeometry(NamedTuple):
@@ -439,6 +440,7 @@ def _estimate_plugin_detail_height(
         return InternalCFG.EST_DETAIL_PLUGIN_ROW
 
     height = InternalCFG.EST_DETAIL_PLUGIN_ROW + InternalCFG.EST_DETAIL_CAPABILITY_BLOCK
+    height += InternalCFG.EST_DETAIL_CHIP_ROW * len(capabilities.get("notes", []))
     if commands:
         height += InternalCFG.EST_DETAIL_SECTION_LABEL
         height += InternalCFG.EST_DETAIL_CHIP_ROW * _estimate_chip_rows(
@@ -491,6 +493,13 @@ class TypstLayout:
         payload["colors"] = colors
         # 注入 Hero 统计卡片第三列显示名 (人格名称, 空串则不渲染该列)
         payload["system_name"] = system_name
+        brand = self.cfg.branding
+        payload["branding"] = {
+            "title": brand.title,
+            "subtitle": brand.subtitle,
+            "intro": brand.intro,
+            "footer": brand.footer,
+        }
         # 页面总宽度 (pt): 模板据此设置 page 宽度, 越窄同 PPI 下出图越窄、文字相对越大
         payload["page_width"] = self.cfg.rendering.page_width
         # 卡片内部小块的列数: 页宽变窄时从三列降为两列, 否则文字会被压成竖条
@@ -717,6 +726,12 @@ class TypstLayout:
             result["groups"] = groups
         if listeners:
             result["listeners"] = listeners
+        overrides = self.cfg.branding.command_descriptions
+        if overrides:
+            admin, normal = self._flatten_commands(plugin.nodes)
+            result["notes"] = [
+                cmd for cmd in normal + admin if cmd["name"].casefold() in overrides
+            ]
         return result
 
     def _collect_group_capabilities(
@@ -945,7 +960,10 @@ class TypstLayout:
                 admin.extend(sub_admin)
                 normal.extend(sub_normal)
             else:
-                item = {"name": full_name, "desc": node.desc or ""}
+                desc = self.cfg.branding.command_descriptions.get(
+                    full_name.casefold(), node.desc or ""
+                )
+                item = {"name": full_name, "desc": desc}
                 if is_admin:
                     admin.append(item)
                 else:
